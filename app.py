@@ -23,7 +23,9 @@ def new_game(first):                              # 새 판 : 먼저 둘 돌을 
     st.session_state.result = ''                  # '' 진행 중 / '흑' / '백' / '무승부'
     st.session_state.msg = ''                     # 3-3 경고 문구
     st.session_state.page = 'play'
-
+    ### 둔 순서 기록
+    st.session_state.history = []                 
+    
 def go_start():                                   # [새 게임] : 순서 선택 화면으로
     st.session_state.page = 'start'
 
@@ -47,6 +49,14 @@ if st.session_state.page == 'start':
 else:
     board = st.session_state.board
     done = st.session_state.result != ''
+  
+    history = st.session_state.history
+    if len(history) > 0:
+        last = history[-1]
+    else: 
+        last = None
+        
+
     if not done:
         st.write(f'**{MARK[st.session_state.stone]} {st.session_state.stone} 차례**입니다.')
     if st.session_state.msg:
@@ -55,17 +65,26 @@ else:
     for r in range(SIZE):
         cols = st.columns(SIZE, gap='small')
         for c in range(SIZE):
+
+            if (r,c) == last:
+                color = 'primary'
+            else:
+                color = 'secondary'
+
             clicked = cols[c].button(MARK[board[r][c]], key=f'{r}-{c}',
-                                     use_container_width=True)
-            if clicked and not done and board[r][c] == EMPTY:
+                                     use_container_width=True,
+                                     type = color)
+            if clicked and not done and board[r][c] == EMPTY:   # 착수코드,,
                 stone = st.session_state.stone
                 board[r][c] = stone
+                st.session_state.history.append((r,c)) #착수 직후
                 st.session_state.msg = ''
                 if is_win(board, r, c):
                     st.session_state.result = stone
                     st.session_state.wins[stone] += 1
                 elif is_double_three(board, r, c):
                     board[r][c] = EMPTY                    # 3-3이면 되돌리기
+                    st.session_state.history.pop() #둘 수 없으면 기록 X
                     st.session_state.msg = '3-3 금지 자리입니다. 다른 곳에 두세요.'
                 elif is_full(board):
                     st.session_state.result = '무승부'
