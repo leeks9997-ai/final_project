@@ -81,10 +81,17 @@ else:
                 color = 'primary'       # 강조 색
             else:
                 color = 'secondary'
+            ### 금지 자리 ###
+            label = MARK[board[r][c]]
+            ban = not done and is_forbidden(board, r, c, st.session_state.stone)
 
-            clicked = cols[c].button(MARK[board[r][c]], key=f'{r}-{c}',
+            if ban:
+                label = "❌"
+            ### 금지 자리 ###
+            clicked = cols[c].button(label, key=f'{r}-{c}',
                                      use_container_width=True,
-                                     type = color)
+                                     type = color,
+                                     disabled=ban)
             ### 마지막 수 ###
 
             if clicked and not done and board[r][c] == EMPTY:   # 착수코드,,
