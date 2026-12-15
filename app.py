@@ -49,13 +49,14 @@ if st.session_state.page == 'start':
 else:
     board = st.session_state.board
     done = st.session_state.result != ''
-  
+
+    ### 마지막 수 ###
     history = st.session_state.history
     if len(history) > 0:
         last = history[-1]
     else: 
         last = None
-        
+    ### 마지막 수 ###
 
     if not done:
         st.write(f'**{MARK[st.session_state.stone]} {st.session_state.stone} 차례**입니다.')
@@ -66,6 +67,7 @@ else:
         cols = st.columns(SIZE, gap='small')
         for c in range(SIZE):
 
+            ### 마지막 수 ###
             if (r,c) == last:
                 color = 'primary'
             else:
@@ -74,6 +76,8 @@ else:
             clicked = cols[c].button(MARK[board[r][c]], key=f'{r}-{c}',
                                      use_container_width=True,
                                      type = color)
+            ### 마지막 수 ###
+            
             if clicked and not done and board[r][c] == EMPTY:   # 착수코드,,
                 stone = st.session_state.stone
                 board[r][c] = stone
